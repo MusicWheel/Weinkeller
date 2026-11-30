@@ -1,0 +1,3 @@
+-dontwarn okhttp3.**
+-dontwarn com.dropbox.core.**
+-keep class com.dropbox.core.** { *; }

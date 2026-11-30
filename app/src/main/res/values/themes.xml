@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Weinkeller" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#5B1A2A</item>
+        <item name="android:windowBackground">#FBF7F2</item>
+    </style>
+</resources>
