@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write   # für das Release mit der APK
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,3 +32,12 @@ jobs:
         with:
           name: Weinkeller-apk
           path: out/*.apk
+
+      # Release mit der APK: auf dem Handy unter github.com/MusicWheel/Weinkeller/releases herunterladbar
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Weinkeller 1.0.${{ github.run_number }}
+          body: "APK herunterladen und auf dem Handy antippen. Updates einfach über die alte Version installieren."
+          files: out/*.apk
+          make_latest: true
