@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ch.reinhard.weinkeller.BuildConfig
 import ch.reinhard.weinkeller.WineViewModel
 import ch.reinhard.weinkeller.data.Settings
 import java.text.SimpleDateFormat
@@ -106,6 +107,12 @@ fun SettingsScreen(vm: WineViewModel) {
                         "Bitte die Datei in Excel schliessen, bevor in der App gespeichert wird.",
                     style = MaterialTheme.typography.bodySmall
                 )
+            }
+
+            Section("Über die App") {
+                Text("Weinkeller Version ${BuildConfig.VERSION_NAME}", fontWeight = FontWeight.Bold)
+                Text("Build ${BuildConfig.VERSION_CODE} · Updates: github.com/MusicWheel/Weinkeller/releases",
+                    style = MaterialTheme.typography.bodySmall)
             }
         }
     }

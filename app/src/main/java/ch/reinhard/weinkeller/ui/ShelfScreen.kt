@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ch.reinhard.weinkeller.BuildConfig
 import ch.reinhard.weinkeller.WineViewModel
 import ch.reinhard.weinkeller.model.Maturity
 import ch.reinhard.weinkeller.model.Wine
@@ -77,7 +78,7 @@ fun ShelfScreen(vm: WineViewModel, onOpen: (String) -> Unit, onSettings: () -> U
             title = {
                 Column {
                     Text("Weinregal", fontWeight = FontWeight.Bold)
-                    Text("$bottles Flaschen · ${db.wines.count { it.quantity > 0 }} Weine", style = MaterialTheme.typography.bodySmall)
+                    Text("$bottles Flaschen · ${db.wines.count { it.quantity > 0 }} Weine · v${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall)
                 }
             },
             actions = {
