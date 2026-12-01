@@ -63,7 +63,7 @@ data class Wine(
     val pairings: String = "",        // passt zu (Speisen, kommagetrennt)
     val rating: String = "",
     val notes: String = "",
-    val photo: String = "",           // Dateiname im Dropbox-Ordner /fotos
+    val photo: String = "",           // Dateiname im Drive-Ordner Weinkeller/fotos
     val sources: String = "",
     val createdBy: String = "",
     val createdAt: String = "",

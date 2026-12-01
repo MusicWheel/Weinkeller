@@ -65,7 +65,7 @@ fun maturityColor(m: Maturity): Color = when (m) {
 
 // ------------------------------------------------------------------ Foto
 
-/** Zeigt ein frisch aufgenommenes Foto (bytes) oder lädt das gespeicherte aus der Dropbox. */
+/** Zeigt ein frisch aufgenommenes Foto (bytes) oder lädt das gespeicherte aus Google Drive. */
 @Composable
 fun WinePhoto(vm: WineViewModel, photoName: String, type: WineType, modifier: Modifier = Modifier, bytes: ByteArray? = null) {
     var file by remember(photoName) { mutableStateOf<File?>(null) }

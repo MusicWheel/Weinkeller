@@ -31,7 +31,8 @@ fun SettingsScreen(vm: WineViewModel) {
     val ctx = LocalContext.current
 
     var name by rememberSaveable { mutableStateOf(s.userName) }
-    var folder by rememberSaveable { mutableStateOf(s.dropboxFolder) }
+    var driveUrl by rememberSaveable { mutableStateOf(s.driveUrl) }
+    var drivePw by rememberSaveable { mutableStateOf(s.drivePassword) }
     var key by rememberSaveable { mutableStateOf(s.claudeApiKey) }
     var model by rememberSaveable { mutableStateOf(s.claudeModel) }
     var provider by rememberSaveable { mutableStateOf(s.aiProvider) }
@@ -51,23 +52,22 @@ fun SettingsScreen(vm: WineViewModel) {
                 Text("Erscheint im Verlauf und bei „Erfasst von / Geändert von“ in der Excel-Datei.", style = MaterialTheme.typography.bodySmall)
             }
 
-            Section("Dropbox (Datenbank)") {
-                if (!vm.dropboxAppKeyOk) {
-                    Text("In diesem Build fehlt der Dropbox App-Key. Siehe Anleitung (DROPBOX_APP_KEY).", color = MaterialTheme.colorScheme.error)
-                }
-                Text(if (linked) "Verbunden${if (account.isNotBlank()) " als $account" else ""}" else "Nicht verbunden",
+            Section("Google Drive (Datenbank)") {
+                Text(if (linked) "Eingerichtet${if (account.isNotBlank()) " – Daten im Drive von $account" else ""}" else "Nicht eingerichtet",
                     fontWeight = FontWeight.Bold, color = if (linked) Color(0xFF3E8E41) else MaterialTheme.colorScheme.error)
-                OutlinedTextField(folder, { folder = it }, label = { Text("Ordner in der Dropbox") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                    supportingText = { Text("Alle Personen müssen auf dieselbe Datei zeigen. Bei einem geteilten Ordner den Namen verwenden, unter dem er in deiner Dropbox erscheint.") })
+                OutlinedTextField(driveUrl, { driveUrl = it.trim() }, label = { Text("Web-App-URL (https://script.google.com/…/exec)") },
+                    singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(drivePw, { drivePw = it }, label = { Text("Passwort aus dem Script") }, singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth(),
+                    supportingText = { Text("Alle Personen tragen dieselbe URL und dasselbe Passwort ein. Ein Google-Konto auf dem Handy ist nicht nötig.") })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { s.dropboxFolder = folder; folder = s.dropboxFolder; vm.refresh() }, enabled = linked) { Text("Ordner übernehmen") }
-                    if (linked) OutlinedButton(onClick = { vm.disconnectDropbox() }) { Text("Abmelden") }
-                    else Button(onClick = { s.dropboxFolder = folder; vm.connectDropbox(ctx) }) { Text("Mit Dropbox verbinden") }
+                    Button(onClick = { vm.connectDrive(driveUrl, drivePw) }, enabled = !busy) { Text(if (linked) "Speichern & testen" else "Verbinden") }
+                    if (linked) OutlinedButton(onClick = { vm.disconnectDrive(); drivePw = "" }) { Text("Trennen") }
                 }
-                Text("Datei: ${s.dropboxFolder}/Weinkeller.xlsx  ·  Fotos: ${s.dropboxFolder}/fotos/", style = MaterialTheme.typography.bodySmall)
+                Text("Datei: Google Drive → Weinkeller/Weinkeller.xlsx  ·  Fotos: Weinkeller/fotos/", style = MaterialTheme.typography.bodySmall)
                 if (s.lastSync > 0) Text("Letzte Synchronisation: " + SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.GERMAN).format(Date(s.lastSync)) +
                         " · ${db.wines.size} Weine", style = MaterialTheme.typography.bodySmall)
-                if (linked) Button(onClick = { vm.refresh() }, enabled = !busy) { Text("Jetzt synchronisieren") }
+                if (linked) OutlinedButton(onClick = { vm.refresh() }, enabled = !busy) { Text("Jetzt synchronisieren") }
             }
 
             Section("Weinerkennung & KI-Sommelier") {
@@ -104,7 +104,7 @@ fun SettingsScreen(vm: WineViewModel) {
                     "Die Excel-Datei ist die Datenbank. Vor jeder Änderung lädt die App den neuesten Stand und speichert mit Versionsprüfung. " +
                         "Hat jemand anders zwischenzeitlich gespeichert, wird automatisch neu geladen und die Änderung nochmals angewendet – " +
                         "es geht nichts verloren. Die Datei kann auch am PC in Excel bearbeitet werden (Spaltennamen nicht ändern; eigene Zusatzspalten bleiben erhalten). " +
-                        "Bitte die Datei in Excel schliessen, bevor in der App gespeichert wird.",
+                        "Bitte die Datei in Excel schliessen, bevor in der App gespeichert wird. Tipp: In Google Tabellen nur anschauen – „Als Google Tabelle speichern“ erzeugt eine Kopie, die die App nicht liest.",
                     style = MaterialTheme.typography.bodySmall
                 )
             }

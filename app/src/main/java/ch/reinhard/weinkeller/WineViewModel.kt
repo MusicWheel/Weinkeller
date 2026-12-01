@@ -11,7 +11,7 @@ import ch.reinhard.weinkeller.ai.MistralClient
 import ch.reinhard.weinkeller.ai.WineAi
 import ch.reinhard.weinkeller.ai.WebPage
 import ch.reinhard.weinkeller.data.ConflictException
-import ch.reinhard.weinkeller.data.DropboxStore
+import ch.reinhard.weinkeller.data.DriveStore
 import ch.reinhard.weinkeller.data.NotLinkedException
 import ch.reinhard.weinkeller.data.Settings
 import ch.reinhard.weinkeller.data.WineDb
@@ -56,8 +56,8 @@ data class Draft(
 class WineViewModel(app: Application) : AndroidViewModel(app) {
 
     val settings = Settings(app)
-    private val dropbox = DropboxStore(app, settings)
-    private val repo = WineRepository(app, settings, dropbox)
+    private val drive = DriveStore(settings)
+    private val repo = WineRepository(app, settings, drive)
     private val mistral = MistralClient(settings)
     private val claudeClient = ClaudeClient(settings)
     /** Aktuell gewählter KI-Anbieter (Einstellungen). */
@@ -69,10 +69,9 @@ class WineViewModel(app: Application) : AndroidViewModel(app) {
     val message = MutableStateFlow<String?>(null)
     val pairing = MutableStateFlow(PairingState())
     val draft = MutableStateFlow(Draft())
-    val linked = MutableStateFlow(dropbox.isLinked)
+    val linked = MutableStateFlow(drive.isLinked)
     val account = MutableStateFlow("")
 
-    val dropboxAppKeyOk get() = dropbox.appKeyConfigured
     val aiConfigured get() = ai.isConfigured
     val aiName get() = ai.name
 
@@ -90,37 +89,43 @@ class WineViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    // ------------------------------------------------------------ Dropbox
+    // ------------------------------------------------------------ Google Drive
 
     fun onResume() {
-        if (dropbox.finishLoginIfPending()) {
-            linked.value = true
-            message.value = "Dropbox verbunden."
-        }
-        if (dropbox.isLinked) refresh(silent = true)
+        if (drive.isLinked) refresh(silent = true)
     }
 
-    fun connectDropbox(activity: android.content.Context) {
-        if (!dropbox.appKeyConfigured) {
-            message.value = "Im Build fehlt der Dropbox App-Key (siehe Anleitung)."
-            return
+    /** Speichert URL + Passwort und prüft die Verbindung. */
+    fun connectDrive(url: String, password: String) {
+        settings.driveUrl = url
+        settings.drivePassword = password
+        linked.value = drive.isLinked
+        if (!drive.isLinked) { message.value = "Bitte die Web-App-URL (https://…/exec) und das Passwort eintragen."; return }
+        viewModelScope.launch {
+            busy.value = true
+            try {
+                account.value = withContext(Dispatchers.IO) { drive.accountName() }
+                message.value = "Google Drive verbunden (${account.value})."
+                repo.refresh()
+            } catch (e: Throwable) {
+                message.value = explain(e)
+            } finally { busy.value = false }
         }
-        dropbox.startLogin(activity)
     }
 
-    fun disconnectDropbox() {
-        dropbox.logout()
+    fun disconnectDrive() {
+        settings.drivePassword = ""
         linked.value = false
         account.value = ""
     }
 
     fun refresh(silent: Boolean = false) {
-        if (!dropbox.isLinked) return
+        if (!drive.isLinked) return
         viewModelScope.launch {
             busy.value = true
             try {
                 repo.refresh()
-                if (account.value.isBlank()) account.value = withContext(Dispatchers.IO) { runCatching { dropbox.accountName() }.getOrDefault("") }
+                if (account.value.isBlank()) account.value = withContext(Dispatchers.IO) { runCatching { drive.accountName() }.getOrDefault("") }
             } catch (e: Throwable) {
                 if (e is NotLinkedException) linked.value = false
                 if (!silent || e is NotLinkedException) message.value = explain(e)

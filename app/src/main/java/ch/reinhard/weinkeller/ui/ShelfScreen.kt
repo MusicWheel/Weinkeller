@@ -104,7 +104,7 @@ fun ShelfScreen(vm: WineViewModel, onOpen: (String) -> Unit, onSettings: () -> U
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
             ) {
                 Text(
-                    if (!linked) "Dropbox ist noch nicht verbunden – hier tippen, um die App einzurichten."
+                    if (!linked) "Google Drive ist noch nicht eingerichtet – hier tippen, um die App einzurichten."
                     else "Bitte in den Einstellungen deinen Namen eintragen (für den Verlauf).",
                     Modifier.padding(16.dp)
                 )

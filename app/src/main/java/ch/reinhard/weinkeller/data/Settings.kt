@@ -10,21 +10,15 @@ class Settings(context: Context) {
         get() = p.getString("userName", "") ?: ""
         set(v) = p.edit().putString("userName", v.trim()).apply()
 
-    var dropboxCredential: String?
-        get() = p.getString("dbxCredential", null)
-        set(v) = p.edit().putString("dbxCredential", v).apply()
+    /** URL der Apps-Script-Web-App (…/exec) */
+    var driveUrl: String
+        get() = p.getString("driveUrl", "") ?: ""
+        set(v) = p.edit().putString("driveUrl", v.trim()).apply()
 
-    var dropboxLoginPending: Boolean
-        get() = p.getBoolean("dbxLoginPending", false)
-        set(v) = p.edit().putBoolean("dbxLoginPending", v).apply()
-
-    /** Ordner in der Dropbox, z.B. "/Weinkeller" (bei geteiltem Ordner ggf. anders benannt). */
-    var dropboxFolder: String
-        get() = p.getString("dbxFolder", DEFAULT_FOLDER) ?: DEFAULT_FOLDER
-        set(v) {
-            val clean = "/" + v.trim().trim('/').ifBlank { DEFAULT_FOLDER.trim('/') }
-            p.edit().putString("dbxFolder", clean).apply()
-        }
+    /** Passwort, das im Apps Script eingetragen ist */
+    var drivePassword: String
+        get() = p.getString("drivePassword", "") ?: ""
+        set(v) = p.edit().putString("drivePassword", v.trim()).apply()
 
     var claudeApiKey: String
         get() = p.getString("claudeKey", "") ?: ""
@@ -56,7 +50,6 @@ class Settings(context: Context) {
         set(v) = p.edit().putLong("lastSync", v).apply()
 
     companion object {
-        const val DEFAULT_FOLDER = "/Weinkeller"
         const val DEFAULT_MODEL = "claude-sonnet-5-5"
         const val DEFAULT_MISTRAL_MODEL = "mistral-small-latest"   // kann Bilder lesen, im Gratis-Plan enthalten
         const val PROVIDER_MISTRAL = "mistral"

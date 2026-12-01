@@ -36,7 +36,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        vm.onResume()   // übernimmt u.a. das Ergebnis der Dropbox-Anmeldung und synchronisiert
+        vm.onResume()   // synchronisiert beim Zurückkehren in die App
     }
 }
 

@@ -1,20 +1,8 @@
-import java.util.Properties
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
-
-// Dropbox App-Key: aus local.properties (DROPBOX_APP_KEY=...), Gradle-Property oder Umgebungsvariable
-val localProps = Properties().apply {
-    val f = rootProject.file("local.properties")
-    if (f.exists()) f.inputStream().use { load(it) }
-}
-val dropboxAppKey: String = (localProps.getProperty("DROPBOX_APP_KEY")
-    ?: (project.findProperty("DROPBOX_APP_KEY") as String?)
-    ?: System.getenv("DROPBOX_APP_KEY")
-    ?: "MISSING_APP_KEY").trim()
 
 android {
     namespace = "ch.reinhard.weinkeller"
@@ -28,9 +16,6 @@ android {
         val runNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionCode = runNumber
         versionName = "1.0.$runNumber"
-
-        buildConfigField("String", "DROPBOX_APP_KEY", "\"$dropboxAppKey\"")
-        manifestPlaceholders["dropboxKey"] = dropboxAppKey
     }
 
     // Fester Signaturschlüssel (liegt im privaten Repository): Alle Builds sind gleich signiert,
@@ -89,8 +74,4 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
-
-    // Dropbox (OAuth PKCE + Files API)
-    implementation("com.dropbox.core:dropbox-core-sdk:7.0.0")
-    implementation("com.dropbox.core:dropbox-android-sdk:7.0.0")
 }
