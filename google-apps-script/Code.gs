@@ -4,10 +4,12 @@
  * Einrichtung (einmalig):
  *  1. https://script.google.com → Neues Projekt → diesen Code einfügen (alles ersetzen)
  *  2. Unten bei PASSWORT ein eigenes Passwort eintragen → Speichern
- *  3. Bereitstellen → Neue Bereitstellung → Typ „Web-App“
+ *     (nur in der Zeile „const PASSWORT = …“, die Prüfung weiter unten NICHT ändern)
+ *  3. Oben die Funktion „berechtigen“ wählen → Ausführen → alle Berechtigungen erlauben
+ *  4. Bereitstellen → Neue Bereitstellung → Typ „Web-App“
  *       Ausführen als: Ich     Zugriff: Jeder
  *     → Bereitstellen → Zugriff autorisieren → URL der Web-App kopieren
- *  4. In der App unter Einstellungen → Google Drive: URL + Passwort eintragen
+ *  5. In der App unter Einstellungen → Google Drive: URL + Passwort eintragen
  *
  * Die Daten liegen in deinem Google Drive im Ordner „Weinkeller“:
  *   Weinkeller/Weinkeller.xlsx   (Datenbank, mit Excel oder Google Tabellen öffnen)
@@ -135,7 +137,17 @@ function deleteFile(path) {
   return { ok: true };
 }
 
-/** Optional: im Editor einmal ausführen, um die Berechtigungen zu erteilen und den Ordner anzulegen. */
-function test() {
-  Logger.log('Ordner: ' + rootFolder().getUrl());
+/**
+ * Einmal im Editor ausführen (Auswahl „berechtigen“ → Ausführen): erteilt alle nötigen
+ * Berechtigungen (Drive + Verbindung zu externem Dienst) und legt den Ordner an.
+ */
+function berechtigen() {
+  UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/about?fields=user', {
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
+    muteHttpExceptions: true
+  });
+  Logger.log('Berechtigungen ok, Ordner: ' + rootFolder().getUrl());
 }
+
+/** Alter Name, gleiche Funktion. */
+function test() { berechtigen(); }

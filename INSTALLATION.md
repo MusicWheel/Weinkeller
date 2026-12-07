@@ -10,11 +10,12 @@ Die App spricht über ein kleines Script mit deinem Google Drive. Das Script lä
 1. Am PC <https://script.google.com> öffnen (mit deinem Google-Konto) → **Neues Projekt**
 2. Oben links den Projektnamen auf **Weinkeller** ändern
 3. Den gesamten Inhalt von `Code.gs` löschen und den Code aus der Datei **`google-apps-script/Code.gs`** (im Repository bzw. ZIP) einfügen
-4. In der Zeile `const PASSWORT = 'HIER-EIGENES-PASSWORT-EINTRAGEN';` ein eigenes Passwort eintragen, z.B. `const PASSWORT = 'Cornalin-2026-xyz';` → **Speichern** (Disketten-Symbol)
-5. Oben in der Auswahl die Funktion **test** wählen → **Ausführen** → Google fragt nach Berechtigungen:
+4. **Nur** in der Zeile `const PASSWORT = 'HIER-EIGENES-PASSWORT-EINTRAGEN';` ein eigenes Passwort eintragen (die Prüfzeile weiter unten mit demselben Platzhalter-Text unverändert lassen), z.B. `const PASSWORT = 'Cornalin-2026-xyz';` → **Speichern** (Disketten-Symbol)
+5. Oben in der Auswahl die Funktion **berechtigen** wählen → **Ausführen** → Google fragt nach Berechtigungen:
    * **Berechtigungen prüfen** → dein Konto wählen
    * Bei „Google hat diese App nicht überprüft“: **Erweitert** → **Zu Weinkeller wechseln (unsicher)** – das ist normal, weil du das Script selbst geschrieben hast
    * **Zulassen**
+   * In der Liste muss auch „Verbindung zu einem externen Dienst herstellen“ stehen
    → Im Drive ist jetzt der Ordner **Weinkeller** angelegt
 6. Oben rechts **Bereitstellen → Neue Bereitstellung**
    * Zahnrad bei „Typ auswählen“ → **Web-App**
