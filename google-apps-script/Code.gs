@@ -113,17 +113,10 @@ function putFile(path, data, rev) {
     }
     if (rev !== '*' && rev !== revOf(f.getBlob().getBytes())) return { ok: false, conflict: true };
 
-    // Inhalt ersetzen (Datei-ID bleibt gleich, Freigaben bleiben erhalten)
-    const resp = UrlFetchApp.fetch(
-      'https://www.googleapis.com/upload/drive/v3/files/' + f.getId() + '?uploadType=media',
-      {
-        method: 'patch',
-        contentType: mime,
-        payload: bytes,
-        headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
-        muteHttpExceptions: true
-      });
-    if (resp.getResponseCode() >= 300) throw new Error('Drive-Upload fehlgeschlagen: ' + resp.getContentText().slice(0, 200));
+    // Neue Fassung anlegen, alte in den Papierkorb (dort 30 Tage als Sicherung wiederherstellbar).
+    // Kommt ohne externe Google-Schnittstelle aus – nur der normale Drive-Zugriff wird gebraucht.
+    r.folder.createFile(Utilities.newBlob(bytes, mime, r.name));
+    f.setTrashed(true);
     return { ok: true, rev: revOf(bytes) };
   } finally {
     lock.releaseLock();
@@ -138,14 +131,10 @@ function deleteFile(path) {
 }
 
 /**
- * Einmal im Editor ausführen (Auswahl „berechtigen“ → Ausführen): erteilt alle nötigen
- * Berechtigungen (Drive + Verbindung zu externem Dienst) und legt den Ordner an.
+ * Einmal im Editor ausführen (Auswahl „berechtigen“ → Ausführen): erteilt die Drive-Berechtigung
+ * und legt den Ordner an.
  */
 function berechtigen() {
-  UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/about?fields=user', {
-    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
-    muteHttpExceptions: true
-  });
   Logger.log('Berechtigungen ok, Ordner: ' + rootFolder().getUrl());
 }
 

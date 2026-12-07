@@ -15,7 +15,6 @@ Die App spricht über ein kleines Script mit deinem Google Drive. Das Script lä
    * **Berechtigungen prüfen** → dein Konto wählen
    * Bei „Google hat diese App nicht überprüft“: **Erweitert** → **Zu Weinkeller wechseln (unsicher)** – das ist normal, weil du das Script selbst geschrieben hast
    * **Zulassen**
-   * In der Liste muss auch „Verbindung zu einem externen Dienst herstellen“ stehen
    → Im Drive ist jetzt der Ordner **Weinkeller** angelegt
 6. Oben rechts **Bereitstellen → Neue Bereitstellung**
    * Zahnrad bei „Typ auswählen“ → **Web-App**
@@ -47,6 +46,7 @@ Fertig! → Weinregal → **＋ Flasche** → Foto → Etikett wird erkannt → 
 ---
 
 ## Gut zu wissen
+* **Sicherungen:** Bei jedem Speichern landet die vorherige Fassung der Excel-Datei im Drive-Papierkorb und ist dort 30 Tage wiederherstellbar.
 * **Die Excel-Datei** liegt in deinem Drive unter `Weinkeller/Weinkeller.xlsx`. Du kannst sie herunterladen und in Excel bearbeiten und wieder hochladen (Datei ersetzen), oder in Google Drive mit Excel/Google Tabellen **anschauen**. Nicht „Als Google Tabelle speichern“ – das erzeugt eine Kopie, die die App nicht liest.
 * **Mehrere Personen:** Alle nutzen dieselbe URL und dasselbe Passwort. Vor jedem Speichern lädt die App den neuesten Stand; hat jemand anders dazwischen gespeichert, wird automatisch neu geladen – es geht nichts verloren.
 * **Sicherheit:** Wer URL **und** Passwort kennt, kann die Weinliste lesen und ändern. Beides also nur in der Familie teilen. Das Script hat nur Zugriff auf dein Drive, um den Ordner Weinkeller zu verwalten.
