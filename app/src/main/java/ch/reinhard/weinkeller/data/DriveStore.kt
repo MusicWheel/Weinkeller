@@ -29,8 +29,12 @@ class DriveStore(private val settings: Settings) {
 
     val isLinked: Boolean get() = settings.driveUrl.startsWith("https://") && settings.drivePassword.isNotBlank()
 
+    /** Häufiger Fehler: Test-URL (/dev) statt Bereitstellungs-URL (/exec). */
+    val urlLooksWrong: Boolean get() = settings.driveUrl.trimEnd('/').endsWith("/dev")
+
     private fun call(action: String, fill: JSONObject.() -> Unit = {}): JSONObject {
         if (!isLinked) throw NotLinkedException()
+        if (urlLooksWrong) throw IllegalStateException("Die URL endet auf /dev (Test-URL). Bitte die Bereitstellungs-URL verwenden, die auf /exec endet.")
         val body = JSONObject().put("action", action).put("secret", settings.drivePassword).apply(fill)
         val req = Request.Builder()
             .url(settings.driveUrl)
@@ -38,7 +42,16 @@ class DriveStore(private val settings: Settings) {
             .build()
         http.newCall(req).execute().use { resp ->
             val text = resp.body?.string().orEmpty()
-            if (!resp.isSuccessful) throw IllegalStateException("Google Drive antwortet mit Fehler ${resp.code}. URL der Web-App prüfen.")
+            if (!resp.isSuccessful) throw IllegalStateException(
+                when {
+                    resp.code == 401 || resp.code == 403 ->
+                        "Google verlangt eine Anmeldung (Fehler ${resp.code}). Im Script unter Bereitstellen → Bereitstellungen verwalten " +
+                            "den Zugriff auf „Jeder“ stellen (nicht „Jeder mit Google-Konto“) und als neue Version bereitstellen. " +
+                            "Die URL muss auf /exec enden, nicht auf /dev."
+                    resp.code == 404 -> "Web-App nicht gefunden (Fehler 404). URL prüfen – sie muss auf /exec enden."
+                    else -> "Google Drive antwortet mit Fehler ${resp.code}. URL der Web-App prüfen."
+                }
+            )
             val json = try { JSONObject(text) } catch (_: Exception) {
                 throw IllegalStateException(
                     if (text.contains("<html", true)) "Keine gültige Antwort vom Script. Ist die Web-App mit Zugriff „Jeder“ bereitgestellt?"
