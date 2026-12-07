@@ -67,6 +67,8 @@ class WineViewModel(app: Application) : AndroidViewModel(app) {
 
     val busy = MutableStateFlow(false)
     val message = MutableStateFlow<String?>(null)
+    /** Fehler – werden in einem Fenster mit vollem Text angezeigt (kopierbar). */
+    val error = MutableStateFlow<String?>(null)
     val pairing = MutableStateFlow(PairingState())
     val draft = MutableStateFlow(Draft())
     val linked = MutableStateFlow(drive.isLinked)
@@ -85,7 +87,7 @@ class WineViewModel(app: Application) : AndroidViewModel(app) {
     private fun launchBusy(block: suspend () -> Unit) {
         viewModelScope.launch {
             busy.value = true
-            try { block() } catch (e: Throwable) { message.value = explain(e) } finally { busy.value = false }
+            try { block() } catch (e: Throwable) { error.value = explain(e) } finally { busy.value = false }
         }
     }
 
@@ -108,7 +110,7 @@ class WineViewModel(app: Application) : AndroidViewModel(app) {
                 message.value = "Google Drive verbunden (${account.value})."
                 repo.refresh()
             } catch (e: Throwable) {
-                message.value = explain(e)
+                error.value = explain(e)
             } finally { busy.value = false }
         }
     }
@@ -128,7 +130,7 @@ class WineViewModel(app: Application) : AndroidViewModel(app) {
                 if (account.value.isBlank()) account.value = withContext(Dispatchers.IO) { runCatching { drive.accountName() }.getOrDefault("") }
             } catch (e: Throwable) {
                 if (e is NotLinkedException) linked.value = false
-                if (!silent || e is NotLinkedException) message.value = explain(e)
+                if (!silent || e is NotLinkedException) error.value = explain(e)
                 else message.value = "Offline – zeige gespeicherte Daten."
             } finally { busy.value = false }
         }
@@ -150,7 +152,7 @@ class WineViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val bytes = withContext(Dispatchers.IO) { ImageUtil.loadScaledJpeg(getApplication(), uri) }
                 draft.value = draft.value.copy(photo = bytes)
-            } catch (e: Throwable) { message.value = explain(e) }
+            } catch (e: Throwable) { error.value = explain(e) }
         }
     }
 
@@ -177,7 +179,7 @@ class WineViewModel(app: Application) : AndroidViewModel(app) {
                 draft.value = draft.value.copy(wine = merged, analyzing = false, labelInfo = info)
             } catch (e: Throwable) {
                 draft.value = draft.value.copy(analyzing = false)
-                message.value = explain(e)
+                error.value = explain(e)
             }
         }
     }
@@ -209,7 +211,7 @@ class WineViewModel(app: Application) : AndroidViewModel(app) {
                 draft.value = draft.value.copy(wine = merged, analyzing = false, labelInfo = info, webPages = emptyList())
             } catch (e: Throwable) {
                 draft.value = draft.value.copy(analyzing = false)
-                message.value = explain(e)
+                error.value = explain(e)
             }
         }
     }
@@ -266,7 +268,7 @@ class WineViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     tip = res.tip
                 } catch (e: Throwable) {
-                    message.value = explain(e) + " – zeige Empfehlung nach Regeln."
+                    message.value = explain(e) + " – zeige Empfehlung nach Regeln."  // kein Fenster: Ergebnis kommt trotzdem
                 }
             }
             pairing.value = pairing.value.copy(running = false, profile = profile, results = results, aiTip = tip, usedAi = usedAi, searched = true)

@@ -140,3 +140,21 @@ function berechtigen() {
 
 /** Alter Name, gleiche Funktion. */
 function test() { berechtigen(); }
+
+/** Fehlersuche: im Editor „diagnose“ wählen → Ausführen → Protokoll ansehen. */
+function diagnose() {
+  const log = [];
+  try {
+    const root = rootFolder(); log.push('1 Ordner ok: ' + root.getName());
+    const r = resolve('fotos/diagnose-test.jpg', true); log.push('2 Unterordner fotos ok');
+    const f = r.folder.createFile(Utilities.newBlob([1, 2, 3], 'image/jpeg', 'diagnose-test.jpg')); log.push('3 Foto anlegen ok');
+    f.setTrashed(true); log.push('4 Foto löschen ok');
+    const res = getFile('Weinkeller.xlsx'); log.push('5 Excel lesen ok, vorhanden: ' + res.exists);
+    if (res.exists) {
+      const p = putFile('Weinkeller.xlsx', res.data, res.rev); log.push('6 Excel schreiben: ' + JSON.stringify(p));
+    }
+  } catch (e) {
+    log.push('FEHLER: ' + e.message);
+  }
+  Logger.log(log.join('\n'));
+}

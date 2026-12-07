@@ -17,6 +17,9 @@ import androidx.compose.material.icons.filled.ViewModule
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -58,6 +61,17 @@ fun App(vm: WineViewModel) {
     val msg by vm.message.collectAsStateWithLifecycle()
     LaunchedEffect(msg) {
         msg?.let { snackbar.showSnackbar(it); vm.message.value = null }
+    }
+    val err by vm.error.collectAsStateWithLifecycle()
+    val clipboard = LocalClipboardManager.current
+    err?.let { text ->
+        AlertDialog(
+            onDismissRequest = { vm.error.value = null },
+            title = { Text("Fehler") },
+            text = { SelectionContainer { Text(text) } },
+            confirmButton = { TextButton(onClick = { vm.error.value = null }) { Text("OK") } },
+            dismissButton = { TextButton(onClick = { clipboard.setText(AnnotatedString(text)); vm.message.value = "Fehlertext kopiert." }) { Text("Kopieren") } }
+        )
     }
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route

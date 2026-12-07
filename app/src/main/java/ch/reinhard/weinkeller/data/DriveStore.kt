@@ -59,7 +59,11 @@ class DriveStore(private val settings: Settings) {
                 )
             }
             if (json.optBoolean("conflict")) throw ConflictException()
-            if (!json.optBoolean("ok")) throw IllegalStateException(json.optString("error").ifBlank { "Unbekannter Fehler von Google Drive." })
+            if (!json.optBoolean("ok")) {
+                val what = when (action) { "put" -> "Speichern"; "get" -> "Laden"; "delete" -> "Löschen"; else -> "Verbinden" }
+                val path = body.optString("path").ifBlank { null }?.let { " ($it)" } ?: ""
+                throw IllegalStateException("Google Drive – $what$path:\n" + json.optString("error").ifBlank { "Unbekannter Fehler." })
+            }
             return json
         }
     }
